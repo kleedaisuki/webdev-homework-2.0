@@ -3,7 +3,6 @@
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 $this->title = '团队资料管理';
-$this->registerCssFile('@web/css/profile-editor.css');
 ?>
 <section class="profile-editor">
     <div class="editor-breadcrumb"><?= Html::a('管理工作台', ['admin/index']) ?><span>/</span><span>团队资料</span></div>

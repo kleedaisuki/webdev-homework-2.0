@@ -1,13 +1,14 @@
 <?php
 /**
- * 用途：验证四个一级页面、专题导航及已发布数据的公开边界。
+ * 用途：验证公开专题页面、七项导航及已发布数据的公开边界。
  * 作者：zhixiu-feng
  * 用法：php tests/portal-pages.php http://127.0.0.1:8080
  */
 
 use app\models\Fixture;
-use app\models\ProjectMember;
 use app\models\ProjectTeam;
+use app\models\Highlight;
+use app\models\WorldCupEdition;
 use app\models\WorldCupPortal;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
@@ -36,7 +37,7 @@ function fetchPage(string $path, string $method = 'GET', array $data = []): arra
     curl_setopt($http, CURLOPT_CUSTOMREQUEST, $method);
     $body = curl_exec($http);
     if ($body === false) { throw new RuntimeException(curl_error($http)); }
-    return [(int) curl_getinfo($http, CURLINFO_RESPONSE_CODE), $body];
+    return [(int) curl_getinfo($http, CURLINFO_RESPONSE_CODE), $body, curl_getinfo($http, CURLINFO_REDIRECT_URL)];
 }
 function document(string $html): DOMXPath
 {
@@ -45,14 +46,14 @@ function document(string $html): DOMXPath
     return new DOMXPath($dom);
 }
 try {
-    foreach (['/' => '主页', '/team' => '团队成员', '/project' => '项目经历',
-        '/world-cup' => '世界杯专题', '/world-cup/highlights' => '世界杯专题', '/world-cup/fans' => '世界杯专题',
-        '/guestbook' => '世界杯专题'] as $path => $active) {
+    foreach (['/' => '赛事总览', '/world-cup' => '赛程赛果', '/world-cup/groups' => '赛程赛果',
+        '/world-cup/bracket' => '赛程赛果', '/teams' => '球队档案', '/venues' => '球场巡礼', '/stats' => '数据看板',
+        '/guestbook' => '球迷留言', '/team' => '团队交付', '/project' => '团队交付', '/downloads' => '团队交付'] as $path => $active) {
         [$status, $html] = fetchPage($path);
         verify($status === 200, $path . ' 正常打开');
         $dom = document($html);
         $nav = $dom->query('//nav[@aria-label="主导航"]/a');
-        verify($nav->length === 5, $path . ' 包含五个一级导航（含作业下载）');
+        verify($nav->length === 7, $path . ' 包含七个一级导航');
         $current = $dom->query('//nav[@aria-label="主导航"]/a[@aria-current="page"]');
         verify($current->length === 1 && trim($current[0]->textContent) === $active, $path . ' 当前导航正确');
         verify($dom->query('//h1')->length === 1, $path . ' 具有唯一主标题');
@@ -62,7 +63,7 @@ try {
         }
     }
     [$status, $home] = fetchPage('/');
-    verify(substr_count($home, 'class="result-card"') === count(WorldCupPortal::recentResults()), '首页复用已发布赛果，最多三条');
+    verify(substr_count($home, 'class="ed-score-row"') === count(WorldCupPortal::recentResults()), '首页复用最多六条已发布赛果');
     foreach (Fixture::find()->where(['publication_status' => 'draft'])->all() as $draft) {
         verify(!str_contains($home, '/world-cup/matches/' . $draft->id . '"'), '首页不泄漏草稿详情链接');
     }
@@ -74,17 +75,29 @@ try {
         verify(str_contains($projectHtml, yii\helpers\Html::encode($member->display_name)), '项目分工关联成员 ' . $member->id);
         verify($member->contribution !== null, '成员 ' . $member->id . ' 有稳定分工关联');
     }
-    [, $clips] = fetchPage('/world-cup/highlights');
-    $links = document($clips)->query('//a[contains(@class,"highlight-art")]');
-    verify($links->length === 3, '精彩栏目提供三个官方观看入口');
+    [, $clips] = fetchPage('/stats');
+    $links = document($clips)->query('//section[@id="highlights"]//a[@target="_blank"]');
+    verify($links->length === (int) Highlight::findPublished()->count(), '精选时刻读取已发布的集锦');
     foreach ($links as $link) {
-        verify(str_starts_with($link->getAttribute('href'), 'https://www.fifa.com/en/watch'), '视频入口指向 FIFA');
+        verify(in_array(parse_url($link->getAttribute('href'), PHP_URL_HOST), ['fifa.com', 'www.fifa.com'], true), '视频入口指向 FIFA');
         verify($link->getAttribute('rel') === 'noopener noreferrer', '外部观看入口安全打开');
     }
     verify(document($clips)->query('//video | //iframe')->length === 0, '不伪装站内视频或加载远程播放器');
-    [, $fans] = fetchPage('/world-cup/fans');
-    if (!WorldCupPortal::discussion()['canSubmit']) {
-        verify(str_contains($fans, '讨论区即将开放') && !str_contains($fans, 'href="/guestbook"'), '留言功能未合入时不提供失效的提交入口');
+    foreach (['/world-cup/fans' => '/guestbook', '/world-cup/highlights' => '/stats#highlights'] as $old => $current) {
+        [$status, , $location] = fetchPage($old);
+        verify($status === 301 && $location === $base . $current, $old . ' 跳转至 ' . $current);
+    }
+    $edition = new WorldCupEdition();
+    [, $teams] = fetchPage('/teams');
+    verify(document($teams)->query('//ul[@class="edition-team-grid"]/li')->length === count($edition->teams), '球队索引覆盖本届参赛队');
+    [, $venues] = fetchPage('/venues');
+    verify(document($venues)->query('//div[@class="edition-gallery"]/article')->length === count($edition->venues), '球场索引覆盖本届主办球场');
+    [, $groups] = fetchPage('/world-cup/groups');
+    verify(document($groups)->query('//table[@class="edition-standings"]')->length === count($edition->standings), '小组页展示各组积分榜');
+    if ($edition->highestScoring !== null) {
+        $fixture = $edition->highestScoring;
+        [, $filtered] = fetchPage('/world-cup/matches?' . http_build_query(['stage' => $fixture->stage, 'team' => $fixture->home_team_id, 'venue' => $fixture->venue_id, 'status' => 'finished']));
+        verify(str_contains($filtered, '/world-cup/matches/' . $fixture->id . '"'), '赛程组合筛选命中目标比赛');
     }
     preg_match('/<meta name="csrf-token" content="([^"]+)"/', $home, $match);
     foreach (['/', '/project', '/world-cup/highlights', '/world-cup/fans'] as $path) {

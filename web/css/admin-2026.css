@@ -1,0 +1,738 @@
+/*
+ * 用途：「非FA 世界杯」管理后台、登录页与错误页统一视觉样式：
+ *      深翠绿 #02382D 顶栏 + 荧光薄荷虚线 + 高对比干净工作台画布 + 锐利零圆角表单表格 + 四角取景卡。
+ * 作者：星河工坊
+ */
+
+body.page-admin-2026 {
+    --adm-bg: #f1f5f3;
+    --adm-surface: #ffffff;
+    --adm-surface-alt: #e6efeb;
+    --adm-ink: #07201a;
+    --adm-muted: #456058;
+    --adm-deep: #02382d;
+    --adm-cobalt: #064bcb;
+    --adm-mint: #55fcd9;
+    --adm-lime: #b0ea03;
+    --adm-crimson: #b80f24;
+    --adm-amber: #a84800;
+    --adm-dash: rgba(2, 56, 45, 0.28);
+
+    background: var(--adm-bg);
+    color: var(--adm-ink);
+}
+
+.page-admin-2026 .site-header {
+    background: var(--adm-deep);
+    color: #f0fff9;
+    border-bottom: 1.5px dashed rgba(85, 252, 217, 0.45);
+    --nav-indicator: var(--adm-lime);
+}
+
+.page-admin-2026 .site-header-inner,
+.page-admin-2026 .container,
+.page-admin-2026 .site-footer-inner {
+    width: min(1240px, calc(100% - 64px));
+    margin-inline: auto;
+}
+
+.page-admin-2026 .site-footer {
+    margin-top: 56px;
+    border-top: 1px dashed var(--adm-dash);
+    color: var(--adm-muted);
+}
+
+.page-admin-2026 h1,
+.page-admin-2026 h2 {
+    font-family: var(--f-serif);
+    letter-spacing: -0.02em;
+}
+
+.page-admin-2026 .eyebrow {
+    font-family: var(--f-cond);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--adm-cobalt);
+    margin: 0 0 10px;
+}
+
+/* 按钮体系 */
+.page-admin-2026 .button,
+.page-admin-2026 .primary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 0;
+    background: var(--adm-deep);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.page-admin-2026 .button:hover,
+.page-admin-2026 .primary-link:hover {
+    background: var(--adm-cobalt);
+    transform: translate(-1px, -1px);
+}
+
+.page-admin-2026 .text-link {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--adm-deep);
+    text-decoration: none;
+    border-bottom: 1.5px dashed var(--adm-deep);
+    padding-bottom: 2px;
+}
+
+.page-admin-2026 .text-link:hover {
+    color: var(--adm-cobalt);
+    border-color: var(--adm-cobalt);
+}
+
+.page-admin-2026 .button-link {
+    background: transparent;
+    border: 0;
+    padding: 4px 0;
+    color: var(--adm-deep);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+}
+
+.page-admin-2026 .button-link.is-danger {
+    color: var(--adm-crimson);
+}
+
+/* 表单字段 */
+.page-admin-2026 .form-group {
+    margin-block: 20px;
+}
+
+.page-admin-2026 .form-group label,
+.page-admin-2026 .fx-field label,
+.page-admin-2026 .editor-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--adm-ink);
+}
+
+.page-admin-2026 .form-control {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1.5px dashed rgba(2, 56, 45, 0.42);
+    border-radius: 0;
+    background: #ffffff;
+    color: var(--adm-ink);
+    font-size: 15px;
+    transition: border-color 0.18s ease;
+}
+
+.page-admin-2026 .form-control:focus {
+    outline: none;
+    border-style: solid;
+    border-color: var(--adm-cobalt);
+}
+
+.page-admin-2026 .has-error .form-control {
+    border-color: var(--adm-crimson);
+    border-style: solid;
+}
+
+.page-admin-2026 .help-block,
+.page-admin-2026 .help-block-error {
+    margin: 6px 0 0;
+    color: var(--adm-crimson);
+    font-size: 13px;
+}
+
+/* 登录页 */
+.page-admin-2026 .auth-page {
+    position: relative;
+    max-width: 520px;
+    margin: 72px auto;
+    padding: 40px 38px;
+    background: #ffffff;
+    border: 1px dashed var(--adm-dash);
+    --page-bracket: var(--adm-deep);
+}
+
+.page-admin-2026 .auth-page::before,
+.page-admin-2026 .auth-page::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 3px solid var(--adm-deep);
+    pointer-events: none;
+}
+
+.page-admin-2026 .auth-page::before {
+    top: -1px;
+    left: -1px;
+    border-right: 0;
+    border-bottom: 0;
+}
+
+.page-admin-2026 .auth-page::after {
+    right: -1px;
+    bottom: -1px;
+    border-left: 0;
+    border-top: 0;
+}
+
+.page-admin-2026 .auth-page h1 {
+    margin: 0 0 8px;
+    font-size: clamp(28px, 3.6vw, 38px);
+}
+
+.page-admin-2026 .auth-page .button {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* 后台工作台 */
+.page-admin-2026 .admin-page,
+.page-admin-2026 .profile-editor {
+    padding-block: 44px 72px;
+}
+
+.page-admin-2026 .admin-breadcrumb,
+.page-admin-2026 .editor-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--adm-muted);
+    margin-bottom: 18px;
+}
+
+.page-admin-2026 .admin-breadcrumb a,
+.page-admin-2026 .editor-breadcrumb a {
+    color: var(--adm-deep);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.page-admin-2026 .admin-page-head,
+.page-admin-2026 .fx-head,
+.page-admin-2026 .editor-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+    border-bottom: 1.5px dashed var(--adm-dash);
+}
+
+.page-admin-2026 .admin-page h1,
+.page-admin-2026 .editor-heading h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 44px);
+}
+
+.page-admin-2026 .admin-page .intro,
+.page-admin-2026 .editor-heading p {
+    margin: 8px 0 0;
+    color: var(--adm-muted);
+    font-size: 15px;
+}
+
+.page-admin-2026 .admin-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-admin-2026 .admin-preview-link,
+.page-admin-2026 .editor-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border: 1.5px dashed var(--adm-deep);
+    background: #ffffff;
+    color: var(--adm-deep);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.page-admin-2026 .admin-preview-link:hover,
+.page-admin-2026 .editor-preview:hover {
+    background: var(--adm-deep);
+    color: #ffffff;
+}
+
+/* 工作台实时指标标尺 */
+.adm-metrics-ruler {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px dashed var(--adm-dash);
+    background: #ffffff;
+    margin-bottom: 32px;
+}
+
+.adm-metric-cell {
+    padding: 20px 22px;
+    position: relative;
+}
+
+.adm-metric-cell + .adm-metric-cell {
+    border-left: 1px dashed var(--adm-dash);
+}
+
+.adm-metric-idx {
+    display: block;
+    font-family: var(--f-cond);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--adm-cobalt);
+}
+
+.adm-metric-val {
+    display: block;
+    margin-block: 4px;
+    font-family: var(--f-display-num);
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--adm-deep);
+}
+
+.adm-metric-label {
+    font-size: 13px;
+    color: var(--adm-muted);
+}
+
+.page-admin-2026 .admin-entry-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-block: 0 36px;
+}
+
+.adm-entry-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 26px 24px;
+    background: #ffffff;
+    border: 1px dashed var(--adm-dash);
+    --page-bracket: var(--adm-deep);
+}
+
+.adm-entry-card h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.adm-entry-card p {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--adm-muted);
+    flex: 1;
+}
+
+.page-admin-2026 .admin-public-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    padding-top: 22px;
+    border-top: 1px dashed var(--adm-dash);
+}
+
+.page-admin-2026 .admin-public-label {
+    font-family: var(--f-cond);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--adm-muted);
+}
+
+/* 赛事管理表格 */
+.page-admin-2026 .fx-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px dashed var(--adm-dash);
+    background: #ffffff;
+}
+
+.page-admin-2026 .fx-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.page-admin-2026 .fx-table th,
+.page-admin-2026 .fx-table td {
+    padding: 13px 16px;
+    border-bottom: 1px dashed rgba(2, 56, 45, 0.16);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.page-admin-2026 .fx-table th {
+    background: var(--adm-deep);
+    color: var(--adm-mint);
+    font-family: var(--f-cond);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+}
+
+.page-admin-2026 .fx-table tr:hover td {
+    background: #eef6f3;
+}
+
+.page-admin-2026 .fx-muted {
+    color: var(--adm-muted);
+}
+
+.page-admin-2026 .fx-form {
+    max-width: 720px;
+    padding: 28px;
+    background: #ffffff;
+    border: 1px dashed var(--adm-dash);
+}
+
+.page-admin-2026 .fx-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+}
+
+.page-admin-2026 .fx-row .fx-field {
+    flex: 1 1 240px;
+}
+
+.page-admin-2026 .fx-scores .fx-field {
+    flex: 0 1 140px;
+}
+
+.page-admin-2026 .fx-field {
+    margin-block: 18px 0;
+}
+
+.page-admin-2026 .fx-hint {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--adm-muted);
+}
+
+.page-admin-2026 .fx-actions {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    margin-top: 28px;
+}
+
+.page-admin-2026 .fx-footer {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    max-width: 720px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--adm-dash);
+}
+
+.page-admin-2026 .fx-delete {
+    margin-left: auto;
+}
+
+.page-admin-2026 .fx-notice-item,
+.page-admin-2026 .editor-success,
+.page-admin-2026 .editor-errors {
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border-left: 4px solid var(--adm-deep);
+    background: #ffffff;
+    font-size: 14px;
+}
+
+.page-admin-2026 .fx-notice-item.is-success,
+.page-admin-2026 .editor-success {
+    border-color: var(--adm-deep);
+    background: #e4f5ee;
+    color: var(--adm-deep);
+}
+
+.page-admin-2026 .fx-notice-item.is-error,
+.page-admin-2026 .editor-errors {
+    border-color: var(--adm-crimson);
+    background: #fdeeee;
+    color: var(--adm-crimson);
+}
+
+/* 团队与成员编辑器 */
+.page-admin-2026 .editor-panel {
+    background: #ffffff;
+    border: 1px dashed var(--adm-dash);
+    padding: 28px;
+    margin-bottom: 24px;
+}
+
+.page-admin-2026 .editor-panel h2,
+.page-admin-2026 .editor-member-list h2 {
+    margin: 0 0 18px;
+    font-size: 20px;
+}
+
+.page-admin-2026 .editor-two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+}
+
+.page-admin-2026 .link-row {
+    border: 1px dashed var(--adm-dash);
+    padding: 18px;
+    margin: 0 0 16px;
+}
+
+.page-admin-2026 .link-row legend {
+    padding-inline: 8px;
+    font-family: var(--f-cond);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--adm-muted);
+}
+
+.page-admin-2026 .link-row-fields {
+    display: grid;
+    grid-template-columns: 1fr 1.8fr 96px;
+    gap: 16px;
+}
+
+.page-admin-2026 .link-delete-check {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--adm-crimson);
+}
+
+.page-admin-2026 .editor-add-link {
+    padding: 10px 18px;
+    border: 1.5px dashed var(--adm-cobalt);
+    background: #eef4ff;
+    color: var(--adm-cobalt);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.page-admin-2026 .editor-hint {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--adm-muted);
+}
+
+.page-admin-2026 .editor-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    margin: 24px 0 40px;
+}
+
+.page-admin-2026 .editor-member-list {
+    margin-top: 28px;
+}
+
+.page-admin-2026 .editor-member-row {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 20px;
+    background: #ffffff;
+    border: 1px dashed var(--adm-dash);
+    margin-bottom: 12px;
+}
+
+.page-admin-2026 .editor-member-number {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: var(--adm-deep);
+    color: var(--adm-mint);
+    font-family: var(--f-cond);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.page-admin-2026 .editor-member-row p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--adm-muted);
+}
+
+.page-admin-2026 .editor-member-row > a {
+    font-weight: 700;
+    color: var(--adm-cobalt);
+    text-decoration: none;
+}
+
+/* 留言审核队列 */
+.page-admin-2026 .review-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-block: 18px 24px;
+}
+
+.page-admin-2026 .review-tabs a {
+    padding: 9px 18px;
+    border: 1px dashed var(--adm-dash);
+    background: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.page-admin-2026 .review-tabs [aria-current="page"] {
+    background: var(--adm-deep);
+    border-style: solid;
+    border-color: var(--adm-deep);
+    color: var(--adm-lime);
+}
+
+.page-admin-2026 .review-card {
+    background: #ffffff;
+    border: 1px dashed var(--adm-dash);
+    padding: 24px;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+.page-admin-2026 .fan-message header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.page-admin-2026 .fan-message time {
+    font-family: var(--f-cond);
+    font-size: 14px;
+    color: var(--adm-muted);
+}
+
+.page-admin-2026 .review-form {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--adm-dash);
+}
+
+.page-admin-2026 .review-form textarea {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin-block: 6px 14px;
+    border: 1.5px dashed var(--adm-dash);
+    font: inherit;
+    resize: vertical;
+}
+
+.page-admin-2026 .review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.page-admin-2026 .review-form .review-reject {
+    background: #ffffff;
+    color: var(--adm-crimson);
+    border: 1.5px dashed var(--adm-crimson);
+}
+
+.page-admin-2026 .review-form .review-reject:hover {
+    background: var(--adm-crimson);
+    color: #ffffff;
+}
+
+.page-admin-2026 .review-form .error-summary {
+    color: var(--adm-crimson);
+    margin-bottom: 12px;
+}
+
+/* 分页器 */
+.page-admin-2026 .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    margin: 24px 0 0;
+    list-style: none;
+}
+
+.page-admin-2026 .pagination a,
+.page-admin-2026 .pagination span {
+    display: block;
+    padding: 7px 13px;
+    border: 1px dashed var(--adm-dash);
+    background: #ffffff;
+    font-family: var(--f-cond);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.page-admin-2026 .pagination .active a {
+    background: var(--adm-deep);
+    color: var(--adm-lime);
+    border-color: var(--adm-deep);
+}
+
+/* 错误页 */
+.page-admin-2026 .error-page {
+    max-width: 680px;
+    margin: 64px auto;
+    padding: 36px;
+    background: #ffffff;
+    border: 1px dashed var(--adm-dash);
+}
+
+@media (max-width: 960px) {
+    .adm-metrics-ruler { grid-template-columns: repeat(2, 1fr); }
+    .adm-metric-cell:nth-child(3) { border-left: 0; }
+    .adm-metric-cell:nth-child(n+3) { border-top: 1px dashed var(--adm-dash); }
+    .page-admin-2026 .admin-entry-list { grid-template-columns: 1fr; }
+    .page-admin-2026 .editor-two-columns,
+    .page-admin-2026 .link-row-fields { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+    .page-admin-2026 .site-header-inner,
+    .page-admin-2026 .container,
+    .page-admin-2026 .site-footer-inner {
+        width: calc(100% - 32px);
+    }
+    .page-admin-2026 .site-header-inner {
+        flex-wrap: wrap;
+        padding-block: 10px;
+    }
+    .page-admin-2026 .site-nav {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+    }
+}

@@ -1,4 +1,8 @@
 <?php
+/**
+ * 用途：A-L 小组实时积分榜与交叉对阵矩阵视图。
+ * 作者：孙锘梵（2410868，成员3）；星河工坊视觉重构
+ */
 
 use yii\helpers\Html;
 
@@ -27,8 +31,34 @@ $reverse = ['win' => 'loss', 'draw' => 'draw', 'loss' => 'win'];
         }
         ksort($teams);
         ?>
-        <section class="group-board">
+        <section class="group-board ed-bracket-hover"<?= $group['name'] !== null ? ' id="group-' . Html::encode($group['name']) . '"' : '' ?>>
+            <span class="cb cb-tl" aria-hidden="true"></span>
+            <span class="cb cb-tr" aria-hidden="true"></span>
+            <span class="cb cb-bl" aria-hidden="true"></span>
+            <span class="cb cb-br" aria-hidden="true"></span>
             <h2><?= Html::encode($heading) ?></h2>
+            <?php if (isset($standings[$group['name']])): ?>
+                <table class="edition-standings" aria-label="<?= Html::encode($heading . '积分榜') ?>">
+                    <thead><tr><th scope="col">球队</th><th scope="col">赛</th><th scope="col">胜</th><th scope="col">平</th><th scope="col">负</th><th scope="col">净胜</th><th scope="col">积分</th></tr></thead>
+                    <tbody>
+                        <?php foreach ($standings[$group['name']] as $entry): $record = $entry['groupRecord']; ?>
+                            <tr>
+                                <th scope="row">
+                                    <?= Html::a(
+                                        ($entry['team']->flagUrl() ? Html::img('@web' . $entry['team']->flagUrl(), ['alt' => '', 'width' => 20, 'height' => 14, 'loading' => 'lazy']) : '')
+                                        . Html::encode($entry['team']->displayName()),
+                                        ['/edition/team', 'code' => $entry['team']->code]
+                                    ) ?>
+                                    <?php if ($entry['qualified']): ?><small class="edition-qualified">晋级</small><?php endif; ?>
+                                </th>
+                                <td><?= $record['played'] ?></td><td><?= $record['wins'] ?></td><td><?= $record['draws'] ?></td><td><?= $record['losses'] ?></td>
+                                <td><?= $record['goalsFor'] - $record['goalsAgainst'] ?></td><td><strong><?= $record['wins'] * 3 + $record['draws'] ?></strong></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+                <details class="edition-group-matrix"><summary>展开对阵交叉矩阵 ▾</summary>
+            <?php endif; ?>
             <table class="group-matrix" aria-label="<?= Html::encode($heading . '对阵') ?>">
                 <thead><tr>
                     <td></td>
@@ -54,6 +84,7 @@ $reverse = ['win' => 'loss', 'draw' => 'draw', 'loss' => 'win'];
                 <?php endforeach; ?>
                 </tbody>
             </table>
+            <?php if (isset($standings[$group['name']])): ?></details><?php endif; ?>
         </section>
     <?php endforeach; ?>
 </div>

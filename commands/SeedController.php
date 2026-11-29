@@ -7,6 +7,7 @@
 namespace app\commands;
 
 use app\models\Fixture;
+use app\models\Highlight;
 use app\models\NationalTeam;
 use app\models\Tournament;
 use app\models\Venue;
@@ -80,7 +81,148 @@ class SeedController extends Controller
             $stats['teams'], $stats['venues'], $stats['tournaments']
         ));
 
+        if ($file === null) {
+            return $this->actionEnrich();
+        }
+
         return ExitCode::OK;
+    }
+
+    /**
+     * 幂等导入 2026 届次元信息、48 支球队档案、16 座球场档案与精选集锦。
+     */
+    public function actionEnrich(): int
+    {
+        $transaction = Yii::$app->db->beginTransaction();
+        try {
+            $tournament = Tournament::findOne(['edition' => Tournament::DEFAULT_EDITION]);
+            if ($tournament !== null) {
+                $tournament->name = '2026 美加墨国际足联世界杯';
+                $tournament->start_date = '2026-06-11';
+                $tournament->end_date = '2026-07-19';
+                $tournament->hosts = '加拿大 · 墨西哥 · 美国';
+                $tournament->summary = '第 23 届国际足联世界杯首次由加拿大、墨西哥与美国三国联合主办，历史性扩军至 48 支球队、12 个小组，在 16 座北美地标球场激战 104 场，最终西班牙加时 1:0 力克阿根廷夺得队史第二座大力神杯。';
+                $this->saveOrFail($tournament, 'tournament-2026');
+            }
+
+            $teamCount = $this->importTeamsMeta(Yii::getAlias('@app/data/seed/national-teams-2026.csv'));
+            $venueCount = $this->importVenuesMeta(Yii::getAlias('@app/data/seed/venues-2026.csv'));
+            $highlightCount = $this->importHighlights(Yii::getAlias('@app/data/seed/highlights-2026.csv'));
+
+            $transaction->commit();
+        } catch (\Throwable $e) {
+            $transaction->rollBack();
+            $this->stderr('补充数据导入失败，已整体回滚：' . $e->getMessage() . "\n");
+            return ExitCode::DATAERR;
+        }
+
+        $this->stdout(sprintf(
+            "补充数据完成：更新国家队 %d 支、球场 %d 座、精选集锦 %d 条。\n",
+            $teamCount, $venueCount, $highlightCount
+        ));
+
+        return ExitCode::OK;
+    }
+
+    private function readCsvAssoc(string $path): array
+    {
+        if (!is_file($path)) {
+            throw new \RuntimeException("找不到补充数据文件：{$path}");
+        }
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            throw new \RuntimeException("无法打开补充数据文件：{$path}");
+        }
+        $header = fgetcsv($handle, 0, ',', '"', '\\');
+        if ($header === false) {
+            fclose($handle);
+            return [];
+        }
+        $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $header[0]);
+        $header = array_map('trim', $header);
+
+        $rows = [];
+        while (($cells = fgetcsv($handle, 0, ',', '"', '\\')) !== false) {
+            if ($cells === [null] || (count($cells) === 1 && trim((string) $cells[0]) === '')) {
+                continue;
+            }
+            $rows[] = array_combine($header, array_map('trim', $cells));
+        }
+        fclose($handle);
+        return $rows;
+    }
+
+    private function importTeamsMeta(string $path): int
+    {
+        $updated = 0;
+        foreach ($this->readCsvAssoc($path) as $row) {
+            $team = NationalTeam::findOne(['code' => $row['code']]);
+            if ($team === null) {
+                continue;
+            }
+            $team->setAttributes([
+                'name_zh' => $row['name_zh'],
+                'confederation' => $row['confederation'],
+                'flag_code' => $row['flag_code'],
+                'is_host' => (int) $row['is_host'],
+                'titles_count' => (int) $row['titles_count'],
+                'is_debut' => (int) $row['is_debut'],
+                'summary' => $row['summary'],
+            ], false);
+            $this->saveOrFail($team, 'team-' . $row['code']);
+            $updated++;
+        }
+        return $updated;
+    }
+
+    private function importVenuesMeta(string $path): int
+    {
+        $updated = 0;
+        foreach ($this->readCsvAssoc($path) as $row) {
+            $venue = Venue::findOne(['name' => $row['name'], 'city' => $row['city']]);
+            if ($venue === null) {
+                continue;
+            }
+            $venue->setAttributes([
+                'name_zh' => $row['name_zh'],
+                'city_zh' => $row['city_zh'],
+                'country' => $row['country'],
+                'capacity' => $row['capacity'] === '' ? null : (int) $row['capacity'],
+                'image_path' => $row['image_path'] === '' ? null : $row['image_path'],
+                'image_credit' => $row['image_credit'] === '' ? null : $row['image_credit'],
+                'summary' => $row['summary'],
+            ], false);
+            $this->saveOrFail($venue, 'venue-' . $row['name']);
+            $updated++;
+        }
+        return $updated;
+    }
+
+    private function importHighlights(string $path): int
+    {
+        $count = 0;
+        foreach ($this->readCsvAssoc($path) as $row) {
+            $fixture = $row['fixture_sample_key'] !== ''
+                ? Fixture::findOne(['sample_key' => $row['fixture_sample_key']])
+                : null;
+            $highlight = Highlight::findOne(['highlight_key' => $row['highlight_key']])
+                ?? new Highlight(['highlight_key' => $row['highlight_key']]);
+
+            $highlight->setAttributes([
+                'fixture_id' => $fixture ? $fixture->id : null,
+                'title' => $row['title'],
+                'tag' => $row['tag'],
+                'summary' => $row['summary'],
+                'video_url' => $row['video_url'],
+                'cover_image' => $row['cover_image'] === '' ? null : $row['cover_image'],
+                'is_featured' => (int) $row['is_featured'],
+                'sort_order' => (int) $row['sort_order'],
+                'publication_status' => $row['publication_status'] ?: Highlight::STATUS_PUBLISHED,
+            ], false);
+            $this->saveOrFail($highlight, $row['highlight_key']);
+            $count++;
+        }
+        return $count;
     }
 
     /**

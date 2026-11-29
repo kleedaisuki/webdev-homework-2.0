@@ -165,17 +165,19 @@ try {
     $matchesHref = findHref($home, '#^/world-cup(?:/matches)?$#', '首页链接到赛程赛果列表');
     $homeDetailHref = findHref($home, '#^/world-cup/matches/\d+$#', '首页精选赛果卡片链接到比赛详情');
     $teamHref = findHref($home, '#^/team$#', '首页链接到我们的团队主页');
-    $fansHref = findHref($home, '#^/world-cup/fans$#', '首页链接到球迷讨论');
-    $downloadsHref = findHref($home, '#^/downloads$#', '首页顶栏链接到作业下载');
+    $guestbookHref = findHref($home, '#^/guestbook$#', '首页链接到球迷留言');
+    $downloadsHref = findHref($home, '#^/downloads$#', '首页链接到作业下载');
     $loginHref = findHref($home, '#^/admin/login$#', '首页顶栏链接到管理员登录');
 
     $matchesPage = assertHtmlPage($visitor->request($matchesHref), $matchesHref);
     assertHtmlPage($visitor->request('/world-cup/matches'), '/world-cup/matches');
-    $finishedHref = findHref($matchesPage, '#^/world-cup(?:/matches)?\?status=finished$#', '赛程页含已完赛筛选');
+    $filters = $matchesPage->query('//form[contains(@class,"edition-filters")]/@action')->item(0);
+    verify($filters !== null && $matchesPage->query('//select[@name="status"]/option[@value="finished"]')->length === 1, '赛程页含已完赛筛选');
+    $finishedHref = $filters->nodeValue . '?status=finished';
     $groupsHref = findHref($matchesPage, '#^/world-cup/groups$#', '赛程页含小组对阵视图');
     $bracketHref = findHref($matchesPage, '#^/world-cup/bracket$#', '赛程页含淘汰赛视图');
     $listDetailHref = findHref($matchesPage, '#^/world-cup/matches/\d+$#', '赛程页含比赛详情链接');
-    findHref($matchesPage, '#^/world-cup/fans$#', '赛程页专题导航含球迷讨论');
+    findHref($matchesPage, '#^/guestbook$#', '赛程页顶栏链接到球迷留言');
 
     assertHtmlPage($visitor->request($finishedHref), $finishedHref);
     assertHtmlPage($visitor->request($groupsHref), $groupsHref);
@@ -187,9 +189,8 @@ try {
         assertHtmlPage($visitor->request($listDetailHref), $listDetailHref, false);
     }
 
-    $fansPage = assertHtmlPage($visitor->request($fansHref), $fansHref);
-    $guestbookHref = findHref($fansPage, '#^/guestbook$#', '球迷讨论页链接到写留言页');
     $guestbookPage = assertHtmlPage($visitor->request($guestbookHref), $guestbookHref);
+    verify($guestbookPage->query('//form[@id="guestbook-form"]')->length === 1, '球迷留言页直接提供留言表单');
     findHref($guestbookPage, '#^/$#', '留言页可返回首页');
 
     $teamPage = assertHtmlPage($visitor->request($teamHref), $teamHref);
@@ -263,7 +264,6 @@ try {
     $adminMessages = assertHtmlPage($admin->request($adminMessagesHref), $adminMessagesHref);
     findHref($adminMessages, '#^/admin$#', '留言审核页含返回管理工作台链接');
     findHref($adminMessages, '#^/guestbook$#', '留言审核页含查看公开留言链接');
-    findHref($adminMessages, '#^/world-cup/fans$#', '留言审核页含查看球迷讨论链接');
     $approvedTab = findHref($adminMessages, '#^/admin/messages\?status=approved$#', '留言审核页含已通过标签');
     $rejectedTab = findHref($adminMessages, '#^/admin/messages\?status=rejected$#', '留言审核页含已拒绝标签');
     assertHtmlPage($admin->request($approvedTab), $approvedTab);

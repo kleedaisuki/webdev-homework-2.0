@@ -7,7 +7,6 @@
 use yii\helpers\Html;
 
 $this->title = '留言审核';
-$this->registerCssFile('@web/css/admin-guestbook.css');
 ?>
 <section class="admin-page review-page">
     <nav class="admin-breadcrumb" aria-label="后台路径">

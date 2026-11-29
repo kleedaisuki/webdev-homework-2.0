@@ -8,7 +8,7 @@ $local = require __DIR__ . '/web.local.php';
 
 return yii\helpers\ArrayHelper::merge(require __DIR__ . '/common.php', [
     'id' => 'world-cup-web',
-    'name' => '世界杯专题站',
+    'name' => '非FA 世界杯',
     'defaultRoute' => 'site/index',
     'components' => [
         'request' => [

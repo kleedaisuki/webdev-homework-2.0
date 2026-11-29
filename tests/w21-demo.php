@@ -129,7 +129,7 @@ echo "本次运行标记 {$tag}" . PHP_EOL;
 /* 第 1 幕：首页与官方赛果的来源 */
 $home = request('/')['body'];
 $homeText = pageText($home);
-check(str_contains($homeText, '球场之上，热爱无界'), '首页显示主视觉文案');
+check(str_contains($homeText, '非FA 世界杯'), '首页显示主视觉文案');
 check(str_contains($homeText, '北京时间'), '首页赛果标注北京时间');
 
 $finished = request('/world-cup/matches?status=finished');

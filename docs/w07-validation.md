@@ -124,4 +124,4 @@ php yii serve 127.0.0.1 --port=8080
 - 首页摘要模块（取最近 3 场已完赛）属于 W09，本条只提供 `Fixture::findPublished()`，它已带 `publication_status` 过滤，W09 在其上追加 `match_status = finished` 与 `score_updated_at DESC` 即可。
 - 分页每页 20 条，当前样本只有 4 场，`?page=2` 会显示空态；翻页保留 `status` 参数。
 - 演示记录以 `sample_key` 识别，重复导入不会覆盖已被编辑的演示数据。
-- 名单、截止时间等非本条范围的需求（如淘汰赛、积分榜）不在实现内，与 `docs/requirements.md` 的范围声明一致。
+- 名单、截止时间等非本条范围的需求（如淘汰赛、积分榜）不在实现内，与 `docs/需求文档.md` 的范围声明一致。

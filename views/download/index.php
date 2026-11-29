@@ -1,30 +1,24 @@
 <?php
 /**
- * Lists the coursework attachments currently available in each section.
+ * 用途：课程团队交付物与个人作业 ZIP 独立下载页（W13 / W16）。
+ * 作者：星河工坊
  */
 
-use yii\helpers\Html;
-
-/** @var array<string, array{string, list<string>}> $sections */
 $this->title = '作业下载';
-$this->registerCssFile('@web/css/downloads.css');
+$teamCount = isset($sections['team'][1]) ? count($sections['team'][1]) : 0;
+$personalCount = isset($sections['personal'][1]) ? count($sections['personal'][1]) : 0;
 ?>
 <div class="downloads-page">
-    <h1><?= Html::encode($this->title) ?></h1>
-    <?php foreach ($sections as $category => [$label, $filenames]): ?>
-        <section aria-labelledby="downloads-<?= Html::encode($category) ?>">
-            <h2 id="downloads-<?= Html::encode($category) ?>"><?= Html::encode($label) ?></h2>
-            <?php if ($filenames === []): ?>
-                <p>暂无可下载的<?= Html::encode($label) ?>。</p>
-            <?php else: ?>
-                <ul>
-                    <?php foreach ($filenames as $filename): ?>
-                        <li><?= Html::a(Html::encode($filename), [
-                            '/download/file', 'category' => $category, 'filename' => $filename,
-                        ]) ?></li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-        </section>
-    <?php endforeach; ?>
+    <?= $this->render('../shared/_edition-heading', [
+        'eyebrow' => 'SECTION 06 · COURSEWORK REPOSITORY',
+        'title' => $this->title,
+        'description' => '统一归档《互联网数据库开发》六项团队 PDF 文档（W03 / W14 / W15 / W19 / W20 / W22）与成员个人作业 ZIP 压缩包。',
+        'back' => ['返回团队交付', ['team/index']],
+        'number' => $teamCount + $personalCount,
+        'label' => '可下载文件总数',
+    ]) ?>
+
+    <section class="edition-section">
+        <?= $this->render('_files', ['sections' => $sections]) ?>
+    </section>
 </div>

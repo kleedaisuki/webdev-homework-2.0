@@ -8,7 +8,6 @@ use yii\helpers\Html;
 use yii\widgets\LinkPager;
 
 $this->title = '留言审核';
-$this->registerCssFile('@web/css/admin-guestbook.css');
 ?>
 <section class="admin-page review-page">
     <nav class="admin-breadcrumb" aria-label="后台路径">
@@ -20,7 +19,6 @@ $this->registerCssFile('@web/css/admin-guestbook.css');
         <h1><?= Html::encode($this->title) ?></h1>
         <div class="admin-head-actions">
             <?= Html::a('查看公开留言 ↗', ['guestbook/index'], ['class' => 'admin-preview-link', 'target' => '_blank', 'rel' => 'noopener noreferrer']) ?>
-            <?= Html::a('查看球迷讨论 ↗', ['world-cup-hub/fans'], ['class' => 'admin-preview-link', 'target' => '_blank', 'rel' => 'noopener noreferrer']) ?>
         </div>
     </div>
     <nav class="review-tabs" aria-label="留言状态">

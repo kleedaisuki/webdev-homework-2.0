@@ -57,7 +57,8 @@ try {
     $page = request('/guestbook');
     check($page['status'] === 200 && str_contains($page['body'], 'id="guestbook-form"'), 'guest can open form');
     check(str_contains($page['body'], 'action="/guestbook"'), 'form posts to shared external path');
-    check(str_contains(request('/world-cup/fans')['body'], 'href="/guestbook"'), 'discussion links to working form');
+    $legacy = request('/world-cup/fans');
+    check($legacy['status'] === 301 && parse_url($legacy['location'], PHP_URL_PATH) === '/guestbook', 'discussion redirects to the guestbook');
     $token = csrf($page);
     $nickname = $marker . '_visitor';
     $body = "看好这场比赛。\n<script>alert('test')</script>";
@@ -113,14 +114,12 @@ try {
         Yii::$app->db->createCommand()->insert('guest_message',
             $row + ['created_at' => $start, 'updated_at' => $start])->execute();
     }
-    foreach (['/guestbook', '/world-cup/fans'] as $path) {
-        $public = request($path)['body'];
-        check(str_contains($public, $marker . '_approved&lt;b&gt;'), $path . ' shows approved nickname as text');
-        check(str_contains($public, '&lt;script&gt;公开&lt;/script&gt;') && str_contains($public, '<br'),
-            $path . ' escapes body and keeps newline');
-        check(!str_contains($public, $nickname) && !str_contains($public, $marker . '_rejected'),
-            $path . ' hides pending and rejected messages');
-    }
+    $public = request('/guestbook')['body'];
+    check(str_contains($public, $marker . '_approved&lt;b&gt;'), 'guestbook shows approved nickname as text');
+    check(str_contains($public, '&lt;script&gt;公开&lt;/script&gt;') && str_contains($public, '<br'),
+        'guestbook escapes body and keeps newline');
+    check(!str_contains($public, $nickname) && !str_contains($public, $marker . '_rejected'),
+        'guestbook hides pending and rejected messages');
 
     // Same timestamps deliberately exercise the ID tie-breaker.
     for ($i = 0; $i < 21; $i++) {
@@ -136,9 +135,6 @@ try {
     check(!str_contains($firstPage, $marker . '_page_0<'), 'twenty-first message goes to next page');
     check(str_contains(request('/guestbook?page=2')['body'], $marker . '_page_0'), 'next page is reachable');
     check(request('/guestbook?page=0')['status'] === 400 && request('/guestbook?page=no')['status'] === 400, 'invalid page returns 400');
-    $fans = request('/world-cup/fans')['body'];
-    preg_match_all('/<article class="fan-message">/', $fans, $articles);
-    check(count($articles[0]) === 6 && !str_contains($fans, $marker . '_page_14<'), 'discussion reuses six newest approved messages');
     echo "{$checks} 项 W08 检查通过。\n";
 } finally {
     GuestMessage::deleteAll(['like', 'nickname', $marker]);

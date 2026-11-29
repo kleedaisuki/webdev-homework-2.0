@@ -1,0 +1,305 @@
+/*
+ * 用途：「非FA 世界杯」2026 全站基础样式基座（字体角色、Config 几何标志、四角 L 形角标、公共头尾骨架）。
+ * 作者：星河工坊
+ */
+
+:root {
+    --c-emerald-dark: #02382d;
+    --c-mint: #55fcd9;
+    --c-lime: #b0ea03;
+    --c-yellow: #f9ee32;
+    --c-lavender: #b089fe;
+    --c-crimson: #b80f24;
+    --c-violet: #4d00d1;
+    --c-cobalt: #064bcb;
+    --c-amber: #c65a00;
+
+    --f-sans: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --f-serif: "Noto Serif SC", "Songti SC", SimSun, serif;
+    --f-cond: "Barlow Condensed", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --f-display-num: "BlowBrush", "Barlow Condensed", Impact, sans-serif;
+
+    --page-dash: rgba(255, 255, 255, 0.36);
+    --page-bracket: #b0ea03;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--f-sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+main {
+    flex: 1;
+}
+
+a {
+    color: inherit;
+    text-underline-offset: 0.22em;
+}
+
+button, input, textarea, select {
+    font: inherit;
+}
+
+:focus-visible {
+    outline: 2.5px solid currentColor;
+    outline-offset: 4px;
+}
+
+.skip-link {
+    position: absolute;
+    top: -120px;
+    left: 16px;
+    z-index: 999;
+    padding: 10px 16px;
+    background: #ffffff;
+    color: #09131c;
+    font-weight: 800;
+    text-decoration: none;
+    border: 2px solid #09131c;
+}
+
+.skip-link:focus {
+    top: 14px;
+}
+
+/* ===== 全站共用「非FA 世界杯 2026」Config 几何线性标志 ===== */
+.brand-config {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+    color: inherit;
+}
+
+.brand-angled {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 14px;
+}
+
+.brand-word {
+    font-family: var(--f-sans);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.brand-angled i {
+    position: absolute;
+    width: 10px;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.25s ease;
+}
+
+.brand-angled .ba-tl { top: 3px; left: 2px; transform: rotate(-45deg); }
+.brand-angled .ba-bl { bottom: 3px; left: 2px; transform: rotate(45deg); }
+.brand-angled .ba-tr { top: 3px; right: 2px; transform: rotate(45deg); }
+.brand-angled .ba-br { bottom: 3px; right: 2px; transform: rotate(-45deg); }
+
+.brand-bracket {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+}
+
+.brand-year-num {
+    font-family: var(--f-cond);
+    font-variant-numeric: tabular-nums;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1;
+}
+
+.brand-bracket i {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-color: currentColor;
+    border-style: solid;
+    border-width: 0;
+    transition: transform 0.25s ease;
+}
+
+.brand-bracket .bb-tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+.brand-bracket .bb-tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+.brand-bracket .bb-bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+.brand-bracket .bb-br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+
+.brand-config:hover .ba-tl { transform: translate(-2px, -2px) rotate(-45deg); }
+.brand-config:hover .ba-bl { transform: translate(-2px, 2px) rotate(45deg); }
+.brand-config:hover .ba-tr { transform: translate(2px, -2px) rotate(45deg); }
+.brand-config:hover .ba-br { transform: translate(2px, 2px) rotate(-45deg); }
+.brand-config:hover .bb-tl { transform: translate(-2px, -2px); }
+.brand-config:hover .bb-tr { transform: translate(2px, -2px); }
+.brand-config:hover .bb-bl { transform: translate(-2px, 2px); }
+.brand-config:hover .bb-br { transform: translate(2px, 2px); }
+
+/* ===== 公共顶栏与页脚结构 ===== */
+.site-header {
+    width: 100%;
+    position: relative;
+    z-index: 60;
+}
+
+.site-header-inner {
+    margin-inline: auto;
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.site-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: clamp(12px, 1.8vw, 26px);
+}
+
+.site-nav a {
+    position: relative;
+    font-family: var(--f-sans);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 8px 0;
+    white-space: nowrap;
+}
+
+.site-nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 1px;
+    width: 100%;
+    height: 2px;
+    background: var(--nav-indicator, currentColor);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s ease;
+}
+
+.site-nav a:hover::after,
+.site-nav a.is-active::after,
+.site-nav a[aria-current="page"]::after {
+    transform: scaleX(1);
+}
+
+.account-nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+}
+
+.logout-form {
+    margin: 0;
+}
+
+.account-nav a,
+.account-nav .button-link {
+    font-family: var(--f-sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px dashed currentColor;
+    border-radius: 0;
+    padding: 4px 0;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.site-footer {
+    width: 100%;
+}
+
+.site-footer-inner {
+    margin-inline: auto;
+    padding-block: 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+}
+
+/* ===== 通用四角 L 形取景角标与影像容器 ===== */
+.cb {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--page-bracket);
+    border-style: solid;
+    border-width: 0;
+    pointer-events: none;
+    z-index: 4;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.4s ease;
+}
+
+.cb-tl { top: -1px; left: -1px; border-top-width: 2.5px; border-left-width: 2.5px; }
+.cb-tr { top: -1px; right: -1px; border-top-width: 2.5px; border-right-width: 2.5px; }
+.cb-bl { bottom: -1px; left: -1px; border-bottom-width: 2.5px; border-left-width: 2.5px; }
+.cb-br { bottom: -1px; right: -1px; border-bottom-width: 2.5px; border-right-width: 2.5px; }
+
+.ed-bracket-hover {
+    position: relative;
+}
+
+.ed-bracket-hover:hover > .cb-tl { transform: translate(-4px, -4px); }
+.ed-bracket-hover:hover > .cb-tr { transform: translate(4px, -4px); }
+.ed-bracket-hover:hover > .cb-bl { transform: translate(-4px, 4px); }
+.ed-bracket-hover:hover > .cb-br { transform: translate(4px, 4px); }
+
+.ed-photo-wrap {
+    overflow: hidden;
+    background: #0d1620;
+}
+
+.ed-photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ed-bracket-hover:hover .ed-photo-wrap img {
+    transform: scale(1.045);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    .cb,
+    .ed-photo-wrap img,
+    .site-nav a::after,
+    .brand-angled i,
+    .brand-bracket i {
+        transition: none;
+    }
+}

@@ -1,101 +1,44 @@
 <?php
 /**
- * 用途：赛程赛果列表页（W07），按状态筛选并分页展示已发布比赛。
- * 作者：孙锘梵（2410868，成员3）
+ * 用途：赛程赛果列表页，筛选并分页展示已发布比赛。
+ * 作者：孙锘梵（2410868，成员3）；星河工坊视觉重构
  */
 
+use app\models\Fixture;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\widgets\LinkPager;
 
-/** @var app\models\Fixture[] $fixtures */
-/** @var yii\data\Pagination $pagination */
-/** @var string|null $status */
-
-$this->registerCssFile('@web/css/world-cup.css');
-$this->registerCssFile('@web/css/world-cup-draw.css');
-
-$filters = [
-    null => '全部',
-    app\models\Fixture::STATUS_SCHEDULED => '未开赛',
-    app\models\Fixture::STATUS_FINISHED => '已完赛',
-];
 ?>
-<section class="wc-page">
-    <header class="wc-head">
-        <h1>赛程赛果</h1>
-    </header>
+<?= $this->render('../shared/_edition-heading', [
+    'eyebrow' => 'SECTION 01 · FIXTURES & RESULTS',
+    'title' => $this->title,
+    'description' => '按比赛阶段、小组、球队或球场多维检索。所有开球时间统一换算为北京时间（UTC+08:00）。',
+    'number' => $pagination->totalCount,
+    'label' => '符合条件的比赛',
+]) ?>
+<?= $this->render('_match-nav', ['active' => 'list']) ?>
+<form class="edition-filters" method="get" action="<?= Html::encode(Url::to(['world-cup/index'])) ?>">
+    <label>阶段<?= Html::dropDownList('stage', $filters['stage'], ['' => '全部阶段', 'group' => '小组赛'] + Fixture::KNOCKOUT_ROUNDS) ?></label>
+    <label>小组<?= Html::dropDownList('group', $filters['group'], ['' => '全部小组'] + array_combine(range('A', 'L'), range('A', 'L'))) ?></label>
+    <label>球队<?= Html::dropDownList('team', $filters['team'], ['' => '全部球队'] + $teamOptions) ?></label>
+    <label>球场<?= Html::dropDownList('venue', $filters['venue'], ['' => '全部球场'] + $venueOptions) ?></label>
+    <label>状态<?= Html::dropDownList('status', $filters['status'], ['' => '全部状态', Fixture::STATUS_SCHEDULED => '未开赛', Fixture::STATUS_FINISHED => '已完赛']) ?></label>
+    <?= Html::submitButton('筛选比赛', ['class' => 'edition-button']) ?>
+    <?= Html::a('重置', ['world-cup/index'], ['class' => 'edition-reset']) ?>
+</form>
 
-    <?= $this->render('../shared/_cup-tabs') ?>
-    <?= $this->render('_match-nav', ['active' => 'list']) ?>
-
-    <nav class="wc-filters" aria-label="按比赛状态筛选">
-        <?php foreach ($filters as $value => $label): ?>
-            <?php $isActive = $status === $value; ?>
-            <?= Html::a(
-                $label,
-                Url::to(array_merge(['world-cup/index'], $value === null ? [] : ['status' => $value])),
-                [
-                    'class' => $isActive ? 'wc-filter is-active' : 'wc-filter',
-                    'aria-current' => $isActive ? 'true' : null,
-                ]
-            ) ?>
-        <?php endforeach; ?>
-    </nav>
-
-    <?php if ($fixtures === []): ?>
-        <div class="wc-empty">
-            <p class="wc-empty-title">暂无符合条件的比赛</p>
-            <?= Html::a('查看全部', Url::to(['world-cup/index']), ['class' => 'wc-button']) ?>
-        </div>
-    <?php else: ?>
-        <ul class="wc-list">
-            <?php foreach ($fixtures as $fixture): ?>
-                <li class="wc-card">
-                    <div class="wc-card-main">
-                        <p class="wc-meta">
-                            <span><?= Html::encode($fixture->kickoffAtBeijing()->format('Y-m-d H:i')) ?> 北京时间</span>
-                            <span class="wc-dot" aria-hidden="true">·</span>
-                            <span><?= Html::encode($fixture->venue->name) ?></span>
-                            <span class="wc-dot" aria-hidden="true">·</span>
-                            <span><?= Html::encode($fixture->venue->city) ?></span>
-                        </p>
-                        <p class="wc-teams">
-                            <span class="wc-team"><?= Html::encode($fixture->homeTeam->name) ?></span>
-                            <span class="wc-score <?= $fixture->isFinished() ? 'is-finished' : 'is-scheduled' ?>">
-                                <?= Html::encode($fixture->displayScore() ?? '未开赛') ?>
-                            </span>
-                            <span class="wc-team"><?= Html::encode($fixture->awayTeam->name) ?></span>
-                        </p>
-                        <p class="wc-badges">
-                            <?php if ($fixture->isDemo()): ?>
-                                <span class="wc-badge wc-badge-demo">演示数据</span>
-                            <?php else: ?>
-                                <span class="wc-badge wc-badge-official">官方来源</span>
-                            <?php endif; ?>
-                            <?php if ($fixture->group_name !== null && $fixture->group_name !== ''): ?>
-                                <span class="wc-badge">第 <?= Html::encode($fixture->group_name) ?> 组</span>
-                            <?php elseif ($fixture->stage !== 'group'): ?>
-                                <span class="wc-badge"><?= Html::encode($fixture->stageLabel()) ?></span>
-                            <?php endif; ?>
-                        </p>
-                    </div>
-                    <div class="wc-card-action">
-                        <?= Html::a('详情', ['world-cup/view', 'id' => $fixture->id], ['class' => 'wc-button', 'aria-label' => $fixture->homeTeam->name . ' 对 ' . $fixture->awayTeam->name . ' 的详情']) ?>
-                    </div>
-                </li>
-            <?php endforeach; ?>
-        </ul>
-
-        <?= LinkPager::widget([
-            'pagination' => $pagination,
-            'options' => ['class' => 'wc-pager'],
-            'linkContainerOptions' => ['class' => 'wc-pager-item'],
-            'linkOptions' => ['class' => 'wc-pager-link'],
-            'disabledListItemSubTagOptions' => ['class' => 'wc-pager-link is-disabled'],
-            'prevPageLabel' => '上一页',
-            'nextPageLabel' => '下一页',
-            'maxButtonCount' => 5,
-        ]) ?>
-    <?php endif; ?>
+<section class="edition-section">
+    <div class="edition-section-title">
+        <h2>比赛日程</h2>
+        <span class="in-num"><?= (int) $pagination->totalCount ?> MATCHES</span>
+    </div>
+    <?= $this->render('../shared/_edition-fixtures', ['fixtures' => $fixtures]) ?>
+    <?= LinkPager::widget([
+        'pagination' => $pagination,
+        'options' => ['class' => 'edition-pager'],
+        'prevPageLabel' => '上一页',
+        'nextPageLabel' => '下一页',
+        'maxButtonCount' => 5,
+    ]) ?>
 </section>

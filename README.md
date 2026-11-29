@@ -20,6 +20,18 @@
 
 PHP 需启用 `ctype`、`mbstring`、`openssl`、`PDO` 和 `pdo_mysql` 扩展。
 
-安装、启动与验收步骤见 [W01 工程初始化与验收](docs/w01-validation.md)。
+## 一键部署与启动
 
-首次部署请按 [数据库恢复说明](docs/install-sql.md) 把 `data/install.sql` 导入空 MySQL 库，再初始化管理员。也可选择迁移加种子的安装路径；两种方式只选一种。小组对阵与淘汰赛接口见 [赛事对阵说明](docs/fixture-draw.md)。
+在已创建好 MySQL 空库（`utf8mb4`）后，可直接运行根目录的一键部署脚本，自动完成依赖检查、本机配置初始化、空库导入 `data/install.sql`、环境体检、管理员创建及启动服务：
+
+- **Windows（PowerShell）**：`.\deploy.ps1`（可选参数：`-DbPort 3307 -AppPort 8080 -NoServe`）
+- **Linux / macOS（Bash）**：`bash deploy.sh`（可选环境变量：`DB_PORT=3306 APP_PORT=8080 NO_SERVE=1`）
+
+## 手动部署与文档
+
+环境准备、手动安装、启动和验收见[部署文档](docs/部署文档.md)。首次部署可导入 `data/install.sql` 到 MySQL 空库，也可用迁移和种子重建。每个空库选择一种方式，再初始化管理员。
+
+- [需求文档](docs/需求文档.md)、[设计文档](docs/设计文档.md)、[实现文档](docs/实现文档.md)和[用户手册](docs/用户手册.md)
+- [演示提纲](docs/showcase.md)和[展示 PPTX](data/team/星河工坊_项目展示%282412712_2410824_2410868_2413174%29.pptx)
+- [赛事对阵与接口说明](docs/fixture-draw.md)
+- [W01 工程初始化与验收](docs/w01-validation.md)和[历史归档](docs/history/)

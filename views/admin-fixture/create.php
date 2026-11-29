@@ -8,7 +8,6 @@
 use yii\helpers\Html;
 
 $this->title = '新建演示比赛';
-$this->registerCssFile('@web/css/admin-fixture.css');
 ?>
 <section class="admin-page fixture-admin">
     <nav class="admin-breadcrumb" aria-label="后台路径">

@@ -18,6 +18,7 @@ use yii\db\ActiveRecord;
  * @property string $bio
  * @property int $sort_order
  * @property string|null $contribution_key
+ * @property string|null $avatar_path
  * @property ProjectTeam $team
  * @property MemberLink[] $links
  */
@@ -47,6 +48,7 @@ class ProjectMember extends ActiveRecord
             ['display_name', 'string', 'max' => 80],
             ['role', 'string', 'max' => 100],
             ['bio', 'string', 'max' => 5000],
+            ['avatar_path', 'string', 'max' => 255],
             ['contribution_key', 'default', 'value' => null],
             ['contribution_key', 'match', 'pattern' => '/^member-[1-4]$/D'],
             [['project_team_id', 'contribution_key'], 'unique', 'targetAttribute' => ['project_team_id', 'contribution_key'],

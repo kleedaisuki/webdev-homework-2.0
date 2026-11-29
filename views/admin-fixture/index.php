@@ -10,7 +10,6 @@ use yii\helpers\Html;
 use yii\widgets\LinkPager;
 
 $this->title = '赛事管理';
-$this->registerCssFile('@web/css/admin-fixture.css');
 ?>
 <section class="admin-page fixture-admin">
     <nav class="admin-breadcrumb" aria-label="后台路径">

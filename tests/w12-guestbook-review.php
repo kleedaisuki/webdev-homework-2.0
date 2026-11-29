@@ -101,7 +101,7 @@ try {
     [$passName, $rejectName] = $names;
     $passPath = "/admin/messages/$passId/review";
     $rejectPath = "/admin/messages/$rejectId/review";
-    $publicPaths = ['/guestbook', '/world-cup/fans'];
+    $publicPaths = ['/guestbook'];
     foreach ($publicPaths as $path) {
         $public = $visitor->request($path);
         check($public['status'] === 200 && !str_contains($public['body'], $marker), "$path hides both pending messages");

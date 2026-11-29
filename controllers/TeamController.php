@@ -6,6 +6,7 @@
 
 namespace app\controllers;
 
+use app\models\CourseworkFiles;
 use app\models\ProjectMember;
 use app\models\ProjectTeam;
 use yii\filters\VerbFilter;
@@ -29,7 +30,7 @@ class TeamController extends Controller
             throw new NotFoundHttpException('团队资料尚未准备好，请联系维护者初始化团队资料。');
         }
 
-        return $this->render('index', ['team' => $team]);
+        return $this->render('index', ['team' => $team, 'downloadSections' => CourseworkFiles::sections()]);
     }
 
     public function actionMember($id)

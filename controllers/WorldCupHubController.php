@@ -6,9 +6,9 @@
 
 namespace app\controllers;
 
-use app\models\WorldCupPortal;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
+use yii\web\Response;
 
 class WorldCupHubController extends Controller
 {
@@ -18,13 +18,13 @@ class WorldCupHubController extends Controller
             'actions' => ['highlights' => ['GET'], 'fans' => ['GET']]]];
     }
 
-    public function actionHighlights()
+    public function actionHighlights(): Response
     {
-        return $this->render('highlights', ['highlights' => WorldCupPortal::highlights()]);
+        return $this->redirect(['/edition/stats', '#' => 'highlights'], 301);
     }
 
-    public function actionFans()
+    public function actionFans(): Response
     {
-        return $this->render('fans', WorldCupPortal::discussion());
+        return $this->redirect(['/guestbook/index'], 301);
     }
 }

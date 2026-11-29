@@ -17,6 +17,9 @@ use yii\db\ActiveRecord;
  * @property int $edition
  * @property string $name
  * @property string $summary
+ * @property string|null $start_date
+ * @property string|null $end_date
+ * @property string|null $hosts
  * @property string $created_at
  * @property string $updated_at
  */
@@ -48,9 +51,10 @@ class Tournament extends ActiveRecord
             [['edition', 'name', 'summary'], 'required'],
             [['edition'], 'integer', 'min' => 1900, 'max' => 2999],
             [['edition'], 'unique'],
-            [['name'], 'string', 'max' => 120],
+            [['name', 'hosts'], 'string', 'max' => 120],
             [['summary'], 'string', 'max' => 5000],
-            [['summary'], 'trim'],
+            [['summary', 'hosts'], 'trim'],
+            [['start_date', 'end_date'], 'date', 'format' => 'php:Y-m-d'],
         ];
     }
 

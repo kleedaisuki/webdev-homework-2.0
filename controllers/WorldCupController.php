@@ -7,6 +7,9 @@
 namespace app\controllers;
 
 use app\models\Fixture;
+use app\models\Highlight;
+use app\models\NationalTeam;
+use app\models\WorldCupEdition;
 use app\models\WorldCupDraw;
 use app\models\WorldCupPortal;
 use Yii;
@@ -33,12 +36,9 @@ class WorldCupController extends Controller
     }
 
     /**
-     * 赛程赛果列表，支持按比赛状态筛选与分页。
-     *
-     * @param string|null $status scheduled / finished，缺省为全部
-     * @param int|null $page 页码，由 Pagination 读取
+     * 赛程赛果列表，筛选已发布比赛，页码由 Pagination 读取。
      */
-    public function actionIndex($status = null, $page = null)
+    public function actionIndex($status = null, string $stage = '', string $group = '', string $team = '', string $venue = '')
     {
         $status = $status === '' ? null : $status;
         if ($status !== null && !in_array($status, [Fixture::STATUS_SCHEDULED, Fixture::STATUS_FINISHED], true)) {
@@ -50,6 +50,10 @@ class WorldCupController extends Controller
 
         if ($status !== null) {
             $query->andWhere(['f.match_status' => $status]);
+        }
+        $query->andFilterWhere(['f.stage' => $stage, 'f.group_name' => $group, 'f.venue_id' => $venue]);
+        if ($team !== '') {
+            $query->andWhere(['or', ['f.home_team_id' => $team], ['f.away_team_id' => $team]]);
         }
 
         $pagination = new Pagination([
@@ -66,11 +70,22 @@ class WorldCupController extends Controller
             ->all();
 
         $this->view->title = '赛程赛果';
+        $edition = new WorldCupEdition();
+        $teamOptions = [];
+        foreach ($edition->teams as $entry) {
+            $teamOptions[$entry['team']->id] = $entry['team']->displayName();
+        }
+        $venueOptions = [];
+        foreach ($edition->venues as $entry) {
+            $venueOptions[$entry['venue']->id] = $entry['venue']->displayName();
+        }
 
         return $this->render('index', [
             'fixtures' => $fixtures,
             'pagination' => $pagination,
-            'status' => $status,
+            'filters' => compact('status', 'stage', 'group', 'team', 'venue'),
+            'teamOptions' => $teamOptions,
+            'venueOptions' => $venueOptions,
         ]);
     }
 
@@ -81,12 +96,25 @@ class WorldCupController extends Controller
         }
         $data = WorldCupDraw::data();
         $key = $view === 'groups' ? 'groups' : 'knockout';
-        $this->view->title = $view === 'groups' ? '小组对阵' : '淘汰赛晋级树';
+        $this->view->title = $view === 'groups' ? '小组积分与对阵' : '淘汰赛晋级树';
+        $teamCatalog = [];
+        if ($view === 'bracket') {
+            foreach (NationalTeam::find()->all() as $t) {
+                $teamCatalog[$t->code] = [
+                    'nameZh' => $t->displayName(),
+                    'flag' => $t->flagUrl(),
+                    'titles' => (int) $t->titles_count,
+                ];
+            }
+        }
         return $this->render('draw', [
             'viewName' => $view,
             'source' => $source,
             'matches' => $data[$source][$key],
             'hasDemo' => $data['demo'][$key] !== [],
+            'standings' => $view === 'groups' && $source === 'official' ? (new WorldCupEdition())->standings : [],
+            'teamCatalog' => $teamCatalog,
+            'championOnly' => Yii::$app->request->get('path') === 'champion',
         ]);
     }
 
@@ -111,10 +139,11 @@ class WorldCupController extends Controller
             throw new NotFoundHttpException('没有找到这场比赛。');
         }
 
-        $this->view->title = $fixture->homeTeam->name . ' vs ' . $fixture->awayTeam->name;
+        $this->view->title = $fixture->homeTeam->displayName() . ' 对 ' . $fixture->awayTeam->displayName();
 
         return $this->render('view', [
             'fixture' => $fixture,
+            'highlights' => $fixture->isDemo() ? [] : Highlight::findPublished()->andWhere(['fixture_id' => $fixture->id])->all(),
         ]);
     }
 }
